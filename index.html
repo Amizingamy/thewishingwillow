@@ -505,9 +505,9 @@ tree:()=>`<h1>${S.handle?esc(S.handle)+', your':'Your'} tree is glowing</h1>
  ${S.letter.trim()?`<h2 class="s">Your letter</h2><p class="soft">For ${nice(S.date)}. In Gmail, choose Schedule send to have it arrive that day. In Apple Mail, hold the send button and pick Send Later.</p><div class="row"><a class="btn" href="${esc(mailto())}">Email it to myself</a><button data-a="lics">Put it in my calendar</button><button data-a="lpic">Save it as a picture</button></div>`:''}
  <h2 class="s">Take it with you</h2>
  <div class="row"><button data-a="board">Make my vision board</button><button data-a="twall">Tree lock screen</button><button data-a="keep">Tree picture for Stories</button></div>
- <h2 class="s">Plan the year</h2><div class="row"><a class="btn" href="planner.html">Open the money planner</a><button data-a="xl">Download the Excel planner</button></div>
+ <h2 class="s">Plan the year</h2><div class="row"><a class="btn" href="planner.html">Open the money planner</a><button data-a="xl" data-f="money-planner-2027.xlsx">Money planner for Excel</button><button data-a="xl" data-f="study-planner-2027.xlsx">Study planner for Excel</button><button data-a="xl" data-f="glow-planner-2027.xlsx">Glow planner for Excel</button></div><p class="soft">The glow planner covers movement, meals, sleep and skincare. Each planner has a song for every month.</p>
  <p id="msg" role="status"></p><img id="kshot" hidden alt="Your picture. Press and hold to save it." style="max-width:240px;border-radius:6px">
- <div class="row"><button data-a="grove">Change my wishes</button><button data-a="future">Peek at 31 December 2027</button><button class="quiet" data-a="reset">Start a new tree</button></div>`,
+ <div class="row"><button data-a="grove">Change my wishes</button><button data-a="future">Peek at 31 December 2027</button><button class="quiet" data-a="reset">Start a new tree</button></div><p class="soft">Music by Healing Meditation Music.</p>`,
 return:()=>{const y=Object.keys(S.marks).filter(k=>S.marks[k]=='yes'&&S.w[k].trim()).length;return`<h1>Welcome back. What came true?</h1>
  <p class="lede" id="tally">${y?`${y} of ${n()} came true. The rest are still growing.`:'Take your time. Read each one slowly.'}</p>
  <ul class="list">${S.w.map((x,i)=>x.trim()?`<li><span class="soft">${BANK[S.q[i]][1]}</span><span class="wish">${esc(x)}</span><span class="row"><button data-m="${i}" data-v="yes" aria-pressed="${S.marks[i]=='yes'}">It came true</button><button data-m="${i}" data-v="no" aria-pressed="${S.marks[i]=='no'}">Still growing</button></span></li>`:'').join('')}</ul>
@@ -555,7 +555,7 @@ const A={
  lics(){give(new Blob([ics(true)],{type:'text/calendar'}),'my-letter.ics',say)},
  async lpic(){say('Writing it out…');give(await letterPicture(),'my-letter.png',say,$('#kshot'))},
  async twall(){say('Drawing your lock screen…');give(await treeWallpaper(),'wishing-tree-lock-screen.png',say,$('#kshot'))},
- async xl(){say('Fetching the planner…');try{await give(await planFile(),'money-planner-2027.xlsx',say)}catch(e){say('The planner could not be fetched. Please try again.')}},
+  async xl(b){const f=b.dataset.f;say('Fetching the planner…');try{await give(await planFile(f),f,say)}catch(e){say('The planner could not be fetched. Please try again.')}},
  reset(e){if(e.dataset.sure){{const{dev,counted,loved,posted,mute}=S;S={...fresh(),dev,counted,loved,posted,mute}}save();go('home');redraw();return}e.dataset.sure=1;e.textContent='Tap again to erase this tree'}
 };
 const tap=e=>{const b=e.target.closest('button');if(!b||(busy&&S.step=='wish'))return;
@@ -591,7 +591,7 @@ async function hangAll(c,t){for(let i=0;i<12;i++)if(S.w[i].trim()){const im=char
 async function keepsake(){
  await fonts();const k=document.createElement('canvas');k.width=1080;k.height=1920;const c=k.getContext('2d');
  const kt={s:.93,x:75,y:345};scene(c,1080,1920,kt);await hangAll(c,kt);
- c.textAlign='center';c.fillStyle='#1e4d3b';c.font='400 150px "Pinyon Script",cursive';c.fillText('My Wishing Willow',540,270);c.font='italic 500 64px "Bodoni Moda",serif';c.fillStyle='#a9701c';c.fillText('2027',540,348);
+ c.textAlign='center';c.fillStyle='#1e4d3b';c.font='400 124px "Pinyon Script",cursive';c.fillText('My Wishing Willow',530,240);c.font='italic 500 64px "Bodoni Moda",serif';c.fillStyle='#a9701c';c.fillText('2027',540,348);
  const list=S.w.filter((x,i)=>x.trim()&&!secret(i));c.textAlign='left';let f=36,rows;
  do{c.font=`700 ${f}px Gaegu,cursive`;rows=list.map(x=>wrap(c,x,440));const h=[0,0];rows.forEach((r,i)=>h[i%2]+=r.length*f*.95+16);if(Math.max(...h)<=290)break;f-=1}while(f>17);
  const y=[1410,1410];rows.forEach((r,i)=>{const s=i%2,x=s?570:70;c.fillStyle=RIB[S.w.indexOf(list[i])%6];c.beginPath();c.arc(x+8,y[s]-f*.28,6,0,6.3);c.fill();c.fillStyle='#1e4d3b';r.forEach(l=>{c.fillText(l,x+28,y[s]);y[s]+=f*.95});y[s]+=16});
@@ -899,9 +899,21 @@ async function letterPicture(){await fonts();const k=cvs(1080,1920),c=k.getConte
  c.fillStyle='#1e4d3b';c.textAlign='center';c.font='400 110px "Pinyon Script",cursive';c.fillText('Dear me',540,240);c.font='italic 500 34px "Bodoni Moda",serif';c.fillStyle='#a9701c';c.fillText('to open on '+nice(S.date),540,305);
  c.textAlign='left';c.fillStyle='#1e4d3b';let f=46,L;do{c.font=`700 ${f}px Gaegu,cursive`;L=S.letter.trim().replace(/^dear me[,.!]?\s*/i,'').split(/\n/).flatMap(p=>p.trim()?wrap(c,p,880):['']);if(L.length*f*1.22<1070)break;f-=2}while(f>16);L.slice(0,Math.floor(1070/(f*1.22))).forEach((l,i)=>c.fillText(l,100,400+i*f*1.22));
  const m=cvs(IMG.full.width,IMG.full.height),o=cvs(m.width,m.height);masked(S.w.map(x=>!!x.trim()),m,o);c.drawImage(IMG.pale,t.x-70*t.s,t.y,1140*t.s,1080*t.s);c.drawImage(o,t.x-70*t.s,t.y,1140*t.s,1080*t.s);return toBlob(k)}
-async function planFile(){const r=await fetch('money-planner-2027.xlsx');if(!r.ok)throw 0;return new Blob([await r.arrayBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function planFile(f){const r=await fetch(f);if(!r.ok)throw 0;return new Blob([await r.arrayBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+
+/* MUSIC: 25 minutes in five small parts, fetched one at a time, only after a tap and only when sound is on */
+const tune=new Audio(),tuneParts={};let tuneNo=0,tuneOn=false,tuneSrc=false;
+const getPart=k=>tuneParts[k]=tuneParts[k]||fetch(`music/willow-${k+1}.m4a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mp4'}))).catch(e=>{delete tuneParts[k];throw e});
+async function playPart(){try{const k=tuneNo,u=await getPart(k);if(k!=tuneNo)return;tune.src=u;tuneSrc=true;tune.volume=.55;if(!S.mute&&!document.hidden)await tune.play()}catch(e){tuneOn=false}}
+tune.onended=()=>{if(!tuneSrc)return;tuneNo=(tuneNo+1)%5;playPart()};
+tune.ontimeupdate=()=>{if(tuneSrc&&tune.duration-tune.currentTime<40)getPart((tuneNo+1)%5).catch(()=>{})};
+/* phones only allow sound that starts inside a tap, so a silent sound opens the door while the first part loads */
+const HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function music(){if(S.mute)return tune.pause();if(tuneOn){if(tuneSrc&&tune.paused)tune.play().catch(()=>{});return}tuneOn=true;tune.src=HUSH;tune.play().catch(()=>{});playPart()}
+document.addEventListener('click',e=>{if(!tuneOn&&!S.mute&&(S.step!='home'||e.target.closest('[data-a=begin],[data-a=resume]')))music()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tune.pause();else if(tuneOn&&tuneSrc&&!S.mute)tune.play().catch(()=>{})});
 /* ---------- start ---------- */
-const snd=()=>{$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10zM${S.mute?'16 9.500l5 5M21 9.500l-5 5':'16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11'}"/></svg>`;$('#snd').setAttribute('aria-pressed',!S.mute)};snd();$('#snd').onclick=()=>{S.mute=!S.mute;save();snd();sound('land')};
+const snd=()=>{$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10zM${S.mute?'16 9.500l5 5M21 9.500l-5 5':'16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11'}"/></svg>`;$('#snd').setAttribute('aria-pressed',!S.mute)};snd();$('#snd').onclick=()=>{S.mute=!S.mute;save();snd();music();sound('land')};
 if(!V[S.step])S.step='home';
 document.body.dataset.step=S.step;panel.innerHTML=V[S.step]();hud();
 new ResizeObserver(size).observe(st);size();

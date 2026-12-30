@@ -8,7 +8,8 @@ Inspired by the lovely idea behind wishuponagrape.com. Everything here is writte
 
 - `index.html`: the willow, the letter, the vision board and the wish wall
 - `planner.html`: a detailed money planner that saves on your own device
-- `money-planner-2027.xlsx`: the same planner for Excel
+- `money-planner-2027.xlsx`, `study-planner-2027.xlsx`, `glow-planner-2027.xlsx`: planners for Excel, with a song link for every month
+- `music/`: background music by Healing Meditation Music, in five parts
 - `_worker.js`: the wish wall and the counters (Cloudflare Pages, D1 database bound as `DB`)
 - `_routes.json`: keeps the worker for `/api/` only, so the pages stay free to serve
 
